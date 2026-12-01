@@ -1,0 +1,455 @@
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local SoundService = game:GetService("SoundService")
+local ContentProvider = game:GetService("ContentProvider")
+local StarterGui = game:GetService("StarterGui")
+
+local Player = Players.LocalPlayer
+if not Player then return end
+
+local PlayerGui = Player:WaitForChild("PlayerGui")
+
+
+
+local oldGui = PlayerGui:FindFirstChild("NeutronIntroGui")
+if oldGui then
+    oldGui:Destroy()
+end
+
+local oldMusic = SoundService:FindFirstChild("NeutronIntroMusic")
+if oldMusic then
+    oldMusic:Stop()
+    oldMusic:Destroy()
+end
+
+
+
+local IntroMusic = Instance.new("Sound")
+IntroMusic.Name = "NeutronIntroMusic"
+IntroMusic.SoundId = "rbxassetid://109337680029292"
+IntroMusic.Volume = 1
+IntroMusic.Looped = false
+IntroMusic.Parent = SoundService
+
+local musicCancelled = false
+
+task.spawn(function()
+    local success, err = pcall(function()
+        ContentProvider:PreloadAsync({IntroMusic})
+    end)
+
+    if success and not musicCancelled and IntroMusic.Parent then
+        IntroMusic:Play()
+    elseif not success then
+        warn("Neutron music error:", err)
+    end
+end)
+
+
+
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "NeutronIntroGui"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.IgnoreGuiInset = true
+ScreenGui.DisplayOrder = 999999
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Global
+ScreenGui.Parent = PlayerGui
+
+
+local BgImage = Instance.new("ImageLabel")
+BgImage.Name = "BackgroundImage"
+BgImage.Size = UDim2.fromScale(1, 1)
+BgImage.Position = UDim2.fromScale(0, 0)
+BgImage.BackgroundColor3 = Color3.fromRGB(10, 10, 12)
+BgImage.BorderSizePixel = 0
+BgImage.Image = "rbxassetid://85612685404246"
+BgImage.ScaleType = Enum.ScaleType.Crop
+BgImage.ZIndex = 1
+BgImage.Parent = ScreenGui
+
+
+local DarkOverlay = Instance.new("Frame")
+DarkOverlay.Size = UDim2.fromScale(1, 1)
+DarkOverlay.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+DarkOverlay.BackgroundTransparency = 0.38
+DarkOverlay.BorderSizePixel = 0
+DarkOverlay.ZIndex = 2
+DarkOverlay.Parent = ScreenGui
+
+
+
+local CenterHolder = Instance.new("Frame")
+CenterHolder.Name = "CenterHolder"
+CenterHolder.AnchorPoint = Vector2.new(0.5, 0.5)
+CenterHolder.Position = UDim2.fromScale(0.5, 0.46)
+CenterHolder.Size = UDim2.fromOffset(140, 140)
+CenterHolder.BackgroundTransparency = 1
+CenterHolder.ZIndex = 3
+CenterHolder.Parent = ScreenGui
+
+local OuterRing = Instance.new("Frame")
+OuterRing.AnchorPoint = Vector2.new(0.5, 0.5)
+OuterRing.Position = UDim2.fromScale(0.5, 0.5)
+OuterRing.Size = UDim2.fromOffset(188, 188)
+OuterRing.BackgroundColor3 = Color3.fromRGB(14, 14, 16)
+OuterRing.BackgroundTransparency = 0.25
+OuterRing.BorderSizePixel = 0
+OuterRing.ZIndex = 3
+OuterRing.Parent = CenterHolder
+
+local OuterCorner = Instance.new("UICorner")
+OuterCorner.CornerRadius = UDim.new(1, 0)
+OuterCorner.Parent = OuterRing
+
+local OuterStroke = Instance.new("UIStroke")
+OuterStroke.Thickness = 3
+OuterStroke.Parent = OuterRing
+
+local OuterGradient = Instance.new("UIGradient")
+OuterGradient.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(220, 20, 40)),
+    ColorSequenceKeypoint.new(0.5, Color3.fromRGB(15, 15, 18)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(220, 20, 40))
+})
+OuterGradient.Parent = OuterStroke
+
+local GlowImage = Instance.new("ImageLabel")
+GlowImage.AnchorPoint = Vector2.new(0.5, 0.5)
+GlowImage.Position = UDim2.fromScale(0.5, 0.5)
+GlowImage.Size = UDim2.fromOffset(164, 164)
+GlowImage.BackgroundColor3 = Color3.fromRGB(12, 12, 14)
+GlowImage.BorderSizePixel = 0
+GlowImage.Image = "rbxassetid://78796432043649"
+GlowImage.ScaleType = Enum.ScaleType.Crop
+GlowImage.ZIndex = 4
+GlowImage.Parent = CenterHolder
+
+local GlowCorner = Instance.new("UICorner")
+GlowCorner.CornerRadius = UDim.new(1, 0)
+GlowCorner.Parent = GlowImage
+
+local GlowStroke = Instance.new("UIStroke")
+GlowStroke.Thickness = 2.5
+GlowStroke.Color = Color3.fromRGB(215, 25, 45)
+GlowStroke.Parent = GlowImage
+
+
+local TitleLabel = Instance.new("TextLabel")
+TitleLabel.AnchorPoint = Vector2.new(0.5, 0)
+TitleLabel.Position = UDim2.new(0.5, 0, 1, 14)
+TitleLabel.Size = UDim2.new(0, 320, 0, 36)
+TitleLabel.BackgroundTransparency = 1
+TitleLabel.Font = Enum.Font.GothamBold
+TitleLabel.TextSize = 22
+TitleLabel.TextColor3 = Color3.fromRGB(245, 245, 250)
+TitleLabel.Text = ""
+TitleLabel.ZIndex = 5
+TitleLabel.Parent = CenterHolder
+
+local TitleStroke = Instance.new("UIStroke")
+TitleStroke.Thickness = 1.5
+TitleStroke.Color = Color3.fromRGB(120, 0, 15)
+TitleStroke.Parent = TitleLabel
+
+
+
+local ButtonLayer = Instance.new("Frame")
+ButtonLayer.Name = "ButtonLayer"
+ButtonLayer.Size = UDim2.fromScale(1, 1)
+ButtonLayer.BackgroundTransparency = 1
+ButtonLayer.Active = false
+ButtonLayer.ZIndex = 100
+ButtonLayer.Parent = ScreenGui
+
+local function createButton(name, label, position)
+    local btn = Instance.new("TextButton")
+    btn.Name = name
+    btn.AnchorPoint = Vector2.new(0, 1)
+    btn.Position = position
+    btn.Size = UDim2.fromOffset(148, 50)
+    btn.BackgroundColor3 = Color3.fromRGB(18, 18, 22)
+    btn.BorderSizePixel = 0
+    btn.Font = Enum.Font.GothamBold
+    btn.TextSize = 21
+    btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    btn.Text = label
+    btn.AutoButtonColor = false
+    btn.Active = true
+    btn.Selectable = true
+    btn.ZIndex = 101
+    btn.Parent = ButtonLayer
+
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, 12)
+    corner.Parent = btn
+
+    local stroke = Instance.new("UIStroke")
+    stroke.Thickness = 3
+    stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+    stroke.Parent = btn
+
+    local gradient = Instance.new("UIGradient")
+    gradient.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 0, 0)),
+        ColorSequenceKeypoint.new(0.25, Color3.fromRGB(0, 0, 0)),
+        ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 0, 0)),
+        ColorSequenceKeypoint.new(0.75, Color3.fromRGB(0, 0, 0)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 0, 0))
+    })
+    gradient.Parent = stroke
+
+    return btn, gradient
+end
+
+local YesButton, YesGradient = createButton(
+    "YesButton",
+    "نعم",
+    UDim2.new(0, 28, 1, -28)
+)
+
+local NoButton, NoGradient = createButton(
+    "NoButton",
+    "لا",
+    UDim2.new(1, -176, 1, -28)
+)
+
+
+
+local FeaturesButton = Instance.new("TextButton")
+FeaturesButton.Name = "FeaturesButton"
+FeaturesButton.AnchorPoint = Vector2.new(0, 0.5)
+FeaturesButton.Position = UDim2.new(0, 18, 0.5, -145)
+FeaturesButton.Size = UDim2.fromOffset(145, 48)
+FeaturesButton.BackgroundColor3 = Color3.fromRGB(15, 15, 19)
+FeaturesButton.BorderSizePixel = 0
+FeaturesButton.Text = "صندوق"
+FeaturesButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+FeaturesButton.TextSize = 15
+FeaturesButton.Font = Enum.Font.GothamBold
+FeaturesButton.AutoButtonColor = false
+FeaturesButton.ZIndex = 110
+FeaturesButton.Parent = ButtonLayer
+
+local FeatureCorner = Instance.new("UICorner")
+FeatureCorner.CornerRadius = UDim.new(0, 10)
+FeatureCorner.Parent = FeaturesButton
+
+local FeatureStroke = Instance.new("UIStroke")
+FeatureStroke.Thickness = 2
+FeatureStroke.Parent = FeaturesButton
+
+local FeatureGradient = Instance.new("UIGradient")
+FeatureGradient.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 0, 0)),
+    ColorSequenceKeypoint.new(0.5, Color3.fromRGB(0, 0, 0)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 0, 0))
+})
+FeatureGradient.Parent = FeatureStroke
+
+
+
+local FeaturesFrame = Instance.new("Frame")
+FeaturesFrame.Name = "FeaturesFrame"
+FeaturesFrame.AnchorPoint = Vector2.new(0.5, 0.5)
+FeaturesFrame.Position = UDim2.fromScale(0.5, 0.5)
+FeaturesFrame.Size = UDim2.fromOffset(330, 300)
+FeaturesFrame.BackgroundColor3 = Color3.fromRGB(13, 13, 17)
+FeaturesFrame.BorderSizePixel = 0
+FeaturesFrame.Visible = false
+FeaturesFrame.ZIndex = 120
+FeaturesFrame.Parent = ScreenGui
+
+local FeaturesCorner = Instance.new("UICorner")
+FeaturesCorner.CornerRadius = UDim.new(0, 14)
+FeaturesCorner.Parent = FeaturesFrame
+
+local FeaturesBorder = Instance.new("UIStroke")
+FeaturesBorder.Thickness = 2
+FeaturesBorder.Color = Color3.fromRGB(220, 20, 40)
+FeaturesBorder.Parent = FeaturesFrame
+
+local FeaturesTitle = Instance.new("TextLabel")
+FeaturesTitle.Position = UDim2.fromOffset(12, 5)
+FeaturesTitle.Size = UDim2.new(1, -60, 0, 48)
+FeaturesTitle.BackgroundTransparency = 1
+FeaturesTitle.Text = " Neutron"
+FeaturesTitle.TextColor3 = Color3.fromRGB(255, 40, 55)
+FeaturesTitle.Font = Enum.Font.GothamBold
+FeaturesTitle.TextSize = 19
+FeaturesTitle.TextXAlignment = Enum.TextXAlignment.Right
+FeaturesTitle.ZIndex = 121
+FeaturesTitle.Parent = FeaturesFrame
+
+local CloseFeatures = Instance.new("TextButton")
+CloseFeatures.Size = UDim2.fromOffset(34, 34)
+CloseFeatures.Position = UDim2.new(1, -42, 0, 9)
+CloseFeatures.BackgroundColor3 = Color3.fromRGB(40, 15, 18)
+CloseFeatures.Text = "X"
+CloseFeatures.TextColor3 = Color3.new(1, 1, 1)
+CloseFeatures.Font = Enum.Font.GothamBold
+CloseFeatures.TextSize = 16
+CloseFeatures.ZIndex = 122
+CloseFeatures.Parent = FeaturesFrame
+
+local CloseCorner = Instance.new("UICorner")
+CloseCorner.CornerRadius = UDim.new(0, 8)
+CloseCorner.Parent = CloseFeatures
+
+local FeaturesText = Instance.new("TextLabel")
+FeaturesText.Position = UDim2.fromOffset(18, 62)
+FeaturesText.Size = UDim2.new(1, -36, 1, -78)
+FeaturesText.BackgroundTransparency = 1
+FeaturesText.TextColor3 = Color3.fromRGB(230, 230, 235)
+FeaturesText.TextSize = 15
+FeaturesText.Font = Enum.Font.Gotham
+FeaturesText.TextXAlignment = Enum.TextXAlignment.Right
+FeaturesText.TextYAlignment = Enum.TextYAlignment.Top
+FeaturesText.TextWrapped = true
+FeaturesText.ZIndex = 121
+FeaturesText.Text =
+    "• تحديث جديد للسكربت\n\n" ..
+    "• احذروا التقليد"
+
+FeaturesText.Parent = FeaturesFrame
+
+
+FeaturesButton.Activated:Connect(function()
+    if closed then return end
+
+    FeaturesFrame.Visible = true
+    FeaturesFrame.Size = UDim2.fromOffset(280, 250)
+
+    TweenService:Create(
+        FeaturesFrame,
+        TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+        {Size = UDim2.fromOffset(330, 300)}
+    ):Play()
+end)
+
+
+CloseFeatures.Activated:Connect(function()
+    FeaturesFrame.Visible = false
+end)
+
+
+
+local closed = false
+local processing = false
+local elapsed = 0
+local heartbeatConn
+
+heartbeatConn = RunService.Heartbeat:Connect(function(dt)
+    if closed or not ScreenGui.Parent then
+        if heartbeatConn then
+            heartbeatConn:Disconnect()
+            heartbeatConn = nil
+        end
+        return
+    end
+
+    elapsed += dt
+
+    GlowImage.Rotation = (GlowImage.Rotation + 90 * dt) % 360
+    OuterRing.Rotation = (OuterRing.Rotation - 45 * dt) % 360
+    YesGradient.Rotation = (elapsed * 75) % 360
+    NoGradient.Rotation = (elapsed * 75 + 180) % 360
+    OuterGradient.Rotation = (elapsed * 35) % 360
+    FeatureGradient.Rotation = (elapsed * 75) % 360
+end)
+
+TweenService:Create(
+    CenterHolder,
+    TweenInfo.new(0.55, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+    {Size = UDim2.fromOffset(220, 220)}
+):Play()
+
+
+
+local function closeIntro(accepted)
+    if closed or processing then return end
+
+    closed = true
+    processing = true
+    musicCancelled = true
+
+
+    pcall(function()
+        IntroMusic:Stop()
+        IntroMusic:Destroy()
+    end)
+
+    if heartbeatConn then
+        heartbeatConn:Disconnect()
+        heartbeatConn = nil
+    end
+
+    YesButton.Active = false
+    NoButton.Active = false
+    FeaturesButton.Active = false
+
+    pcall(function()
+        StarterGui:SetCore("SendNotification", {
+            Title = "",
+            Text = accepted and "تم اختيار نعم" or "تم اختيار لا",
+            Duration = 3
+        })
+    end)
+
+    local info = TweenInfo.new(
+        0.35,
+        Enum.EasingStyle.Quad,
+        Enum.EasingDirection.In
+    )
+
+    TweenService:Create(BgImage, info, {
+        ImageTransparency = 1
+    }):Play()
+
+    TweenService:Create(DarkOverlay, info, {
+        BackgroundTransparency = 1
+    }):Play()
+
+    TweenService:Create(CenterHolder, info, {
+        Size = UDim2.fromOffset(60, 60)
+    }):Play()
+
+    TweenService:Create(YesButton, info, {
+        TextTransparency = 1,
+        BackgroundTransparency = 1
+    }):Play()
+
+    TweenService:Create(NoButton, info, {
+        TextTransparency = 1,
+        BackgroundTransparency = 1
+    }):Play()
+
+    TweenService:Create(FeaturesButton, info, {
+        TextTransparency = 1,
+        BackgroundTransparency = 1
+    }):Play()
+
+    if FeaturesFrame.Visible then
+        TweenService:Create(FeaturesFrame, info, {
+            BackgroundTransparency = 1
+        }):Play()
+    end
+
+    task.wait(0.4)
+
+    if ScreenGui.Parent then
+        ScreenGui:Destroy()
+    end
+end
+
+
+
+YesButton.Activated:Connect(function()
+    closeIntro(true)
+
+
+end)
+
+NoButton.Activated:Connect(function()
+    closeIntro(false)
+end)
